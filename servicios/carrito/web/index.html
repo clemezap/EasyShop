@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EasyShop · Carrito</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="web/estilos.css">
+</head>
+<body>
+<header>
+  <h1>EasyShop <span>Carrito</span></h1>
+  <div id="estado" class="fila"></div>
+</header>
+<main>
+  <div class="columnas">
+    <section class="tarjeta">
+      <div class="fila entre"><h2>Carrito</h2><span id="ttl-carrito" class="etiqueta" hidden></span></div>
+      <form id="cliente" class="linea espacio">
+        <label>ID del cliente<input name="cliente_id" type="number" value="1" min="1" required></label>
+        <button class="ligero">Ver carrito</button>
+      </form>
+      <form id="agregar" class="linea espacio">
+        <label>ID del producto<input name="producto_id" list="productos" required></label>
+        <label>Cantidad<input name="cantidad" type="number" value="1" required></label>
+        <button>Agregar</button>
+      </form>
+      <ul id="articulos" class="lista"></ul>
+      <div id="acciones" class="fila"></div>
+    </section>
+    <section class="tarjeta">
+      <h2>Sesiones</h2>
+      <form id="crear-sesion" class="linea espacio">
+        <label>ID del cliente<input name="cliente_id" type="number" value="1" min="1" required></label>
+        <button>Crear sesión</button>
+      </form>
+      <form id="consultar-sesion" class="linea espacio">
+        <label>Token<input name="token" class="mono" required></label>
+        <button class="ligero">Consultar</button>
+      </form>
+      <div id="sesion"></div>
+    </section>
+  </div>
+  <datalist id="productos"><option value="665f1c2e9b1a4c0012ab3456">Refrigerador</option><option value="665f1c2e9b1a4c0012ab3457">Camisa</option></datalist>
+</main>
+<footer><div><span id="mensaje" role="status" class="suave">Sin operaciones todavía</span><span id="tecnico" class="mono"></span></div></footer>
+<script src="web/comun.js"></script>
+<script src="web/app.js"></script>
+</body>
+</html>
