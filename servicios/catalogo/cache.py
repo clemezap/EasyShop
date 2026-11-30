@@ -42,6 +42,15 @@ def obtener_o_cargar(clave, ttl, cargar):
     return valor, "mongodb"
 
 
+def tiempo_restante(clave):
+    """Segundos que le quedan a una clave; None si no está en caché."""
+    try:
+        ttl = redis.ttl(clave)
+    except RedisError:
+        return None
+    return ttl if ttl >= 0 else None
+
+
 def invalidar(producto_id):
     """Borra el producto y todos los listados guardados en caché."""
     try:
