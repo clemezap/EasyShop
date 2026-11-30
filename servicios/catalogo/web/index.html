@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EasyShop · Catálogo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="web/estilos.css">
+</head>
+<body>
+<header>
+  <h1>EasyShop <span>Catálogo</span></h1>
+  <div id="estado" class="fila"></div>
+</header>
+<main>
+  <div class="columnas">
+    <section class="tarjeta">
+      <div class="fila entre">
+        <h2>Productos</h2>
+        <div class="fila"><span id="origen-lista" class="etiqueta"></span><button id="nuevo" type="button">Nuevo producto</button></div>
+      </div>
+      <form id="filtros" class="linea espacio">
+        <label>Categoría
+          <select name="categoria">
+            <option value="">Todas</option>
+            <option>electrodomesticos</option><option>ropa</option><option>electronica</option><option>hogar</option>
+          </select>
+        </label>
+        <label>Precio mínimo<input name="precio_min" type="number" step="any"></label>
+        <label>Precio máximo<input name="precio_max" type="number" step="any"></label>
+        <button class="ligero">Filtrar</button>
+      </form>
+      <ul id="lista" class="lista"></ul>
+    </section>
+    <section id="panel" class="tarjeta"><p class="suave">Elige un producto para ver su detalle o crea uno nuevo.</p></section>
+  </div>
+  <datalist id="categorias"><option>electrodomesticos</option><option>ropa</option><option>electronica</option><option>hogar</option></datalist>
+</main>
+<footer><div><span id="mensaje" role="status" class="suave">Sin operaciones todavía</span><span id="tecnico" class="mono"></span></div></footer>
+<script src="web/comun.js"></script>
+<script src="web/app.js"></script>
+</body>
+</html>
