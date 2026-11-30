@@ -32,6 +32,13 @@ def obtener(token):
     return {"cliente_id": int(datos["cliente_id"]), "creada_en": datos["creada_en"]}
 
 
+def tiempo_restante(token):
+    """Segundos que faltan para que expire la sesión; None si no existe."""
+    with errores_redis():
+        ttl = redis.ttl(clave(token))
+    return ttl if ttl >= 0 else None
+
+
 def cerrar(token):
     with errores_redis():
         redis.delete(clave(token))
