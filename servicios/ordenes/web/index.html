@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EasyShop · Órdenes e inventario</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="web/estilos.css">
+</head>
+<body>
+<header>
+  <h1>EasyShop <span>Órdenes e inventario</span></h1>
+  <div id="estado" class="fila"></div>
+</header>
+<main>
+  <div class="columnas">
+    <div>
+      <section class="tarjeta">
+        <h2>Cliente</h2>
+        <form id="registrar" class="linea espacio">
+          <label>Nombre<input name="nombre" required></label>
+          <label>Correo<input name="email" type="email" required></label>
+          <button>Registrar</button>
+        </form>
+        <form id="consultar-cliente" class="linea espacio">
+          <label>ID del cliente<input name="cliente_id" type="number" min="1" required></label>
+          <button class="ligero">Consultar</button>
+        </form>
+        <div id="datos-cliente"></div>
+      </section>
+      <section class="tarjeta espacio">
+        <h2>Inventario</h2>
+        <form id="inventario" class="linea espacio">
+          <label>ID del producto<input name="producto_id" list="productos" maxlength="24" required></label>
+          <label>Existencias<input name="stock" type="number"></label>
+          <button value="guardar">Guardar</button>
+          <button value="consultar" class="ligero">Consultar</button>
+        </form>
+        <div id="datos-inventario"></div>
+      </section>
+    </div>
+    <div>
+      <section class="tarjeta">
+        <h2>Compra</h2>
+        <form id="compra" class="espacio">
+          <label>ID del cliente<input name="cliente_id" type="number" min="1" required></label>
+          <div id="renglones"></div>
+          <div class="fila entre">
+            <button id="otro" type="button" class="ligero">Agregar otro producto</button>
+            <span class="precio num" id="total"></span>
+          </div>
+          <button>Confirmar compra</button>
+        </form>
+        <div id="resultado"></div>
+      </section>
+      <section class="tarjeta espacio">
+        <h2>Historial</h2>
+        <form id="historial" class="linea espacio">
+          <label>ID del cliente<input name="cliente_id" type="number" min="1" required></label>
+          <button class="ligero">Consultar</button>
+        </form>
+        <ul id="ordenes" class="lista"></ul>
+      </section>
+    </div>
+  </div>
+  <datalist id="productos"><option value="665f1c2e9b1a4c0012ab3456">Refrigerador</option><option value="665f1c2e9b1a4c0012ab3457">Camisa</option></datalist>
+</main>
+<footer><div><span id="mensaje" role="status" class="suave">Sin operaciones todavía</span><span id="tecnico" class="mono"></span></div></footer>
+<script src="web/comun.js"></script>
+<script src="web/app.js"></script>
+</body>
+</html>
