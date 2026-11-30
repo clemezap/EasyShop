@@ -49,6 +49,13 @@ def obtener(cliente_id):
     return {producto_id: int(cantidad) for producto_id, cantidad in contenido.items()}
 
 
+def tiempo_restante(cliente_id):
+    """Segundos que faltan para que expire el carrito; None si está vacío."""
+    with errores_redis():
+        ttl = redis.ttl(clave(cliente_id))
+    return ttl if ttl >= 0 else None
+
+
 def vaciar(cliente_id):
     with errores_redis():
         redis.delete(clave(cliente_id))
