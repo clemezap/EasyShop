@@ -1,0 +1,11 @@
+# Credenciales
+.env
+*.pem
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Sistema
+.DS_Store
