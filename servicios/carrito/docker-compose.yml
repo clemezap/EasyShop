@@ -1,0 +1,40 @@
+# Servicio de carrito (EC2 propia): API + Redis (carritos y sesiones con expiración).
+# Uso en la EC2:  cp .env_example .env  (llenar los valores)  y luego  docker compose up -d --build
+name: easyshop-carrito
+
+services:
+  api:
+    build: .
+    ports:
+      - "8002:8002"            # único puerto público de esta EC2
+    environment:
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Falta REDIS_PASSWORD en .env}
+      # IP privada de las otras EC2 (la comunicación entre servicios no sale de la VPC)
+      CATALOGO_URL: ${CATALOGO_URL:?Falta CATALOGO_URL en .env}
+      ORDENES_URL: ${ORDENES_URL:?Falta ORDENES_URL en .env}
+      TOKEN_SERVICIOS: ${TOKEN_SERVICIOS:?Falta TOKEN_SERVICIOS en .env}
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    # Aquí Redis es la base principal: se guarda en disco (AOF) para no perder carritos al reiniciar.
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--appendonly", "yes"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    volumes:
+      - redis_data:/data
+    ports:
+      - "127.0.0.1:6379:6379"   # solo dentro de la EC2 (administración por túnel SSH)
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  redis_data:

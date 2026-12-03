@@ -29,3 +29,7 @@ def errores_mongo():
         raise ServicioNoDisponible("MongoDB rechazó la operación") from e
     except PyMongoError as e:
         raise ServicioNoDisponible("MongoDB no está disponible") from e
+
+
+class AccesoDenegado(Exception):
+    pass

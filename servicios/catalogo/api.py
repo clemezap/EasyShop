@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Annotated
 
 import uvicorn
-from fastapi import Body, FastAPI, Request
+from fastapi import Body, Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -17,7 +17,8 @@ import esquema
 import productos
 import resenas
 import salud
-from errores import DatosInvalidos, ProductoNoEncontrado, ServicioNoDisponible
+from errores import AccesoDenegado, DatosInvalidos, ProductoNoEncontrado, ServicioNoDisponible
+from seguridad import requiere_token
 
 WEB = Path(__file__).parent / "web"
 Entero = Annotated[int, Field(ge=-(2**31), le=2**31 - 1)]  # int de 32 bits de MongoDB
@@ -43,6 +44,7 @@ def responder_error(codigo):
 
 
 app.add_exception_handler(DatosInvalidos, responder_error(400))
+app.add_exception_handler(AccesoDenegado, responder_error(403))
 app.add_exception_handler(ProductoNoEncontrado, responder_error(404))
 app.add_exception_handler(ServicioNoDisponible, responder_error(503))
 
@@ -88,19 +90,23 @@ def obtener_producto(producto_id: str):
     return respuesta
 
 
-@app.post("/productos", status_code=201)
+# Crear, editar y eliminar productos es del administrador (requiere el token).
+SoloServicios = [Depends(requiere_token)]
+
+
+@app.post("/productos", status_code=201, dependencies=SoloServicios)
 def crear_producto(datos: Annotated[dict, Body()]):
     # Los valores los valida MongoDB con $jsonSchema.
     return {"id": productos.crear(datos)}
 
 
-@app.put("/productos/{producto_id}")
+@app.put("/productos/{producto_id}", dependencies=SoloServicios)
 def actualizar_producto(producto_id: str, cambios: Annotated[dict, Body()]):
     productos.actualizar(producto_id, cambios)
     return {"id": producto_id}
 
 
-@app.delete("/productos/{producto_id}", status_code=204)
+@app.delete("/productos/{producto_id}", status_code=204, dependencies=SoloServicios)
 def eliminar_producto(producto_id: str):
     productos.eliminar(producto_id)
 

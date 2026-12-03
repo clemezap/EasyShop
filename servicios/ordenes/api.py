@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Annotated
 
 import uvicorn
-from fastapi import FastAPI, Path as Ruta, Query, Request
+from fastapi import Depends, FastAPI, Path as Ruta, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -17,12 +17,15 @@ import inventario
 import ordenes
 import salud
 from errores import (
-    ClienteNoEncontrado, CorreoRegistrado, CredencialesInvalidas, DatosInvalidos,
+    AccesoDenegado, ClienteNoEncontrado, CorreoRegistrado, CredencialesInvalidas, DatosInvalidos,
     ProductoNoEncontrado, ServicioNoDisponible, SinExistencias,
 )
+from seguridad import requiere_token
 
 WEB = Path(__file__).parent / "web"
 ClienteId = Annotated[int, Ruta(ge=1, le=2**31 - 1)]
+# Operaciones que solo hacen otros servicios (carrito) o el administrador.
+SoloServicios = [Depends(requiere_token)]
 
 
 @asynccontextmanager
@@ -45,6 +48,7 @@ def responder_error(codigo):
 
 app.add_exception_handler(DatosInvalidos, responder_error(400))
 app.add_exception_handler(CredencialesInvalidas, responder_error(401))
+app.add_exception_handler(AccesoDenegado, responder_error(403))
 app.add_exception_handler(ClienteNoEncontrado, responder_error(404))
 app.add_exception_handler(CorreoRegistrado, responder_error(409))
 app.add_exception_handler(ProductoNoEncontrado, responder_error(404))
@@ -87,7 +91,7 @@ def registrar_cliente(c: Cliente):
     return {"id": clientes.registrar(c.nombre, c.email, c.password)}
 
 
-@app.post("/clientes/autenticar")
+@app.post("/clientes/autenticar", dependencies=SoloServicios)
 def autenticar_cliente(c: Credenciales):
     # Lo usa el servicio de carrito para crear la sesión al iniciar sesión.
     return clientes.autenticar(c.email, c.password)
@@ -120,7 +124,7 @@ def consultar_inventario(producto_id: str):
     return {"producto_id": producto_id, "stock": inventario.consultar(producto_id)}
 
 
-@app.put("/inventario/{producto_id}")
+@app.put("/inventario/{producto_id}", dependencies=SoloServicios)
 def establecer_inventario(producto_id: str, e: Existencias):
     # Un stock negativo lo rechaza PostgreSQL con CHECK.
     inventario.establecer(producto_id, e.stock)
@@ -141,7 +145,7 @@ class Compra(BaseModel):
     articulos: list[Articulo]
 
 
-@app.post("/ordenes", status_code=201)
+@app.post("/ordenes", status_code=201, dependencies=SoloServicios)
 def confirmar_compra(compra: Compra):
     return ordenes.confirmar_compra(
         compra.cliente_id, [a.model_dump() for a in compra.articulos])

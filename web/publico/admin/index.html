@@ -11,9 +11,7 @@
 <header class="cabecera">
   <div class="cabecera-fila">
     <h1>EasyShop <span>Administración</span></h1>
-    <nav class="secciones" aria-label="Secciones">
-      <a href="#productos">Productos</a>
-      <a href="#historial">Historial de compras</a>
+    <nav class="secciones" aria-label="Enlaces">
       <a href="../" target="_blank" rel="noopener">Ver tienda ↗</a>
     </nav>
   </div>
@@ -21,44 +19,6 @@
 </header>
 
 <main>
-  <section id="productos" class="tarjeta" aria-labelledby="titulo-productos">
-    <div class="titulo">
-      <div>
-        <h2 id="titulo-productos">Productos</h2>
-        <p class="suave chico" id="meta">Cargando…</p>
-      </div>
-      <button type="button" id="nuevo">+ Agregar producto</button>
-    </div>
-
-    <div class="herramientas">
-      <div class="segmentos" id="categorias" role="group" aria-label="Filtrar por categoría"></div>
-      <form id="filtro-precio" class="filtro-precio">
-        <label>Precio mínimo<input name="min" type="number" min="0" step="any" placeholder="$0"></label>
-        <label>Precio máximo<input name="max" type="number" min="0" step="any" placeholder="Sin límite"></label>
-        <button>Filtrar</button>
-        <button type="button" id="limpiar" class="ligero">Limpiar</button>
-      </form>
-    </div>
-
-    <div id="aviso-productos"></div>
-    <div class="tabla-envoltura">
-      <table class="tabla">
-        <thead>
-          <tr>
-            <th scope="col" class="col-imagen">Imagen</th>
-            <th scope="col">Producto</th>
-            <th scope="col">Categoría</th>
-            <th scope="col" class="num">Precio</th>
-            <th scope="col" class="num">Existencias</th>
-            <th scope="col">Reseñas</th>
-            <th scope="col" class="col-acciones"><span class="oculto">Acciones</span></th>
-          </tr>
-        </thead>
-        <tbody id="filas"></tbody>
-      </table>
-    </div>
-  </section>
-
   <section id="historial" class="tarjeta" aria-labelledby="titulo-historial">
     <div class="titulo">
       <div>
@@ -67,19 +27,27 @@
       </div>
       <button type="button" id="recargar-historial" class="ligero">Actualizar</button>
     </div>
+
+    <div class="totales" id="totales" aria-live="polite"></div>
+
     <div class="historial">
-      <div class="tabla-envoltura">
-        <table class="tabla clientes">
-          <thead>
-            <tr>
-              <th scope="col">Cliente</th>
-              <th scope="col" class="num">Órdenes</th>
-              <th scope="col" class="num">Total gastado</th>
-              <th scope="col">Última compra</th>
-            </tr>
-          </thead>
-          <tbody id="clientes"></tbody>
-        </table>
+      <div>
+        <label class="buscar">Buscar cliente
+          <input id="buscar" type="search" placeholder="Nombre o correo" autocomplete="off">
+        </label>
+        <div class="tabla-envoltura">
+          <table class="tabla clientes">
+            <thead>
+              <tr>
+                <th scope="col">Cliente</th>
+                <th scope="col" class="num">Órdenes</th>
+                <th scope="col" class="num">Total gastado</th>
+                <th scope="col">Última compra</th>
+              </tr>
+            </thead>
+            <tbody id="clientes"></tbody>
+          </table>
+        </div>
       </div>
       <div id="detalle-cliente" class="detalle-cliente">
         <p class="suave">Selecciona un cliente de la lista.</p>
@@ -87,57 +55,6 @@
     </div>
   </section>
 </main>
-
-<dialog id="dialogo-producto" aria-labelledby="titulo-dialogo">
-  <form id="formulario-producto" method="dialog" novalidate>
-    <div class="dialogo-titulo">
-      <h2 id="titulo-dialogo">Agregar producto</h2>
-      <button type="button" class="cerrar" data-cerrar aria-label="Cerrar">×</button>
-    </div>
-    <div id="error-producto" class="alerta error" hidden></div>
-
-    <div class="imagen-campo">
-      <div class="vista-imagen" id="vista-imagen" aria-hidden="true">📦</div>
-      <div class="imagen-controles">
-        <label>Imagen (emoji)<input name="imagen" maxlength="16" placeholder="Escribe o pega un emoji, por ejemplo 📺"></label>
-        <div class="sugerencias" id="sugerencias" aria-label="Sugerencias de emoji"></div>
-      </div>
-    </div>
-
-    <div class="rejilla">
-      <label class="ancho">Nombre<input name="nombre" required maxlength="120"></label>
-      <label>Categoría<select name="categoria" required></select></label>
-      <label>Precio (MXN)<input name="precio" type="number" min="0" step="0.01" required></label>
-      <label>Existencias<input name="stock" type="number" min="0" step="1" required></label>
-      <label class="ancho">Descripción<textarea name="descripcion" rows="3" maxlength="1000"></textarea></label>
-    </div>
-
-    <fieldset class="atributos">
-      <legend>Atributos <span class="suave chico">(cambian según el tipo de producto: talla, capacidad, pulgadas…)</span></legend>
-      <div id="atributos"></div>
-      <button type="button" id="agregar-atributo" class="ligero">+ Agregar atributo</button>
-    </fieldset>
-
-    <div class="dialogo-acciones">
-      <button type="button" class="ligero" data-cerrar>Cancelar</button>
-      <button id="guardar-producto">Guardar</button>
-    </div>
-  </form>
-</dialog>
-
-<dialog id="dialogo-eliminar" aria-labelledby="titulo-eliminar">
-  <div class="dialogo-titulo">
-    <h2 id="titulo-eliminar">Eliminar producto</h2>
-  </div>
-  <p id="texto-eliminar"></p>
-  <div id="error-eliminar" class="alerta error" hidden></div>
-  <div class="dialogo-acciones">
-    <button type="button" class="ligero" data-cerrar>Cancelar</button>
-    <button type="button" id="confirmar-eliminar" class="peligro-lleno">Eliminar</button>
-  </div>
-</dialog>
-
-<div id="avisos" class="avisos" role="status" aria-live="polite"></div>
 
 <script src="../comun.js"></script>
 <script src="admin.js"></script>

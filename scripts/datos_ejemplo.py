@@ -1,17 +1,39 @@
-"""Carga productos, existencias, reseñas y una cuenta de demostración por medio de las APIs.
+"""Carga los productos establecidos de la tienda, sus existencias, reseñas y una cuenta de demostración.
 
-Uso:  python3 scripts/datos_ejemplo.py [URL]      (por omisión http://127.0.0.1:8080)
+Uso:  python3 scripts/datos_ejemplo.py
+
+Lee del .env de la raíz CATALOGO_URL, ORDENES_URL (IP pública de cada EC2) y
+TOKEN_SERVICIOS (crear productos y fijar existencias son operaciones protegidas).
 
 No escribe en ninguna base directamente: cada dato lo guarda el servicio dueño
 (productos y reseñas -> catálogo, existencias y clientes -> órdenes).
 Se puede ejecutar varias veces: no repite productos que ya existen con el mismo nombre.
 """
 import json
+import os
 import sys
 import urllib.error
 import urllib.request
+from pathlib import Path
 
-BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8080").rstrip("/")
+
+def leer_env():
+    """Variables del .env de la raíz (sin dependencias externas); el entorno tiene prioridad."""
+    valores = {}
+    archivo = Path(__file__).resolve().parents[1] / ".env"
+    if archivo.exists():
+        for linea in archivo.read_text(encoding="utf-8").splitlines():
+            linea = linea.strip()
+            if linea and not linea.startswith("#") and "=" in linea:
+                clave, valor = linea.split("=", 1)
+                valores[clave.strip()] = valor.strip()
+    return {**valores, **os.environ}
+
+
+ENV = leer_env()
+CATALOGO = ENV.get("CATALOGO_URL", "http://127.0.0.1:8001").rstrip("/")
+ORDENES = ENV.get("ORDENES_URL", "http://127.0.0.1:8003").rstrip("/")
+TOKEN = ENV.get("TOKEN_SERVICIOS", "")
 
 # Cuenta de prueba para la tienda (solo para desarrollo y la demostración)
 DEMO = {"nombre": "Cliente Demo", "email": "demo@easyshop.test", "password": "demo1234"}
@@ -77,31 +99,36 @@ PRODUCTOS = [
 ]
 
 
-def pedir(metodo, ruta, cuerpo=None):
+def pedir(metodo, url, cuerpo=None):
     datos = None if cuerpo is None else json.dumps(cuerpo).encode()
-    peticion = urllib.request.Request(
-        BASE + ruta, data=datos, method=metodo, headers={"Content-Type": "application/json"})
+    encabezados = {"Content-Type": "application/json"}
+    if TOKEN:
+        encabezados["X-Token-Servicio"] = TOKEN
+    peticion = urllib.request.Request(url, data=datos, method=metodo, headers=encabezados)
     try:
         with urllib.request.urlopen(peticion, timeout=15) as r:
             return r.status, json.loads(r.read() or b"null")
     except urllib.error.HTTPError as e:
         return e.code, json.loads(e.read() or b"null")
+    except urllib.error.URLError as e:
+        sys.exit(f"No se pudo conectar con {url}: {e.reason}")
 
 
 def main():
-    estado, cuerpo = pedir("POST", "/ordenes/clientes", DEMO)
+    print(f"Catálogo: {CATALOGO}  ·  Órdenes: {ORDENES}")
+    estado, cuerpo = pedir("POST", f"{ORDENES}/clientes", DEMO)
     if estado == 201:
         cliente_id = cuerpo["id"]
         print(f"Cuenta de demostración creada (cliente {cliente_id})")
     elif estado == 409:
-        estado, cuerpo = pedir("POST", "/ordenes/clientes/autenticar",
+        estado, cuerpo = pedir("POST", f"{ORDENES}/clientes/autenticar",
                                {"email": DEMO["email"], "password": DEMO["password"]})
         cliente_id = cuerpo["id"] if estado == 200 else 1
         print("La cuenta de demostración ya existía")
     else:
         sys.exit(f"No se pudo crear la cuenta ({estado}): {cuerpo}")
 
-    estado, cuerpo = pedir("GET", "/catalogo/productos")
+    estado, cuerpo = pedir("GET", f"{CATALOGO}/productos")
     if estado != 200:
         sys.exit(f"El catálogo no responde ({estado}): {cuerpo}")
     existentes = {p["nombre"] for p in cuerpo["datos"]}
@@ -110,16 +137,18 @@ def main():
         if producto["nombre"] in existentes:
             print(f"  ya existe: {producto['nombre']}")
             continue
-        estado, cuerpo = pedir("POST", "/catalogo/productos", producto)
+        estado, cuerpo = pedir("POST", f"{CATALOGO}/productos", producto)
+        if estado == 403:
+            sys.exit("El catálogo pidió el token: define TOKEN_SERVICIOS en el .env de la raíz.")
         if estado != 201:
             print(f"  ERROR {producto['nombre']} ({estado}): {cuerpo}")
             continue
         producto_id = cuerpo["id"]
-        estado, cuerpo = pedir("PUT", f"/ordenes/inventario/{producto_id}", {"stock": stock})
+        estado, cuerpo = pedir("PUT", f"{ORDENES}/inventario/{producto_id}", {"stock": stock})
         if estado != 200:
             print(f"  ERROR existencias de {producto['nombre']} ({estado}): {cuerpo}")
         for calificacion, comentario in resenas:
-            pedir("POST", f"/catalogo/productos/{producto_id}/resenas", {
+            pedir("POST", f"{CATALOGO}/productos/{producto_id}/resenas", {
                 "cliente_id": cliente_id, "cliente_nombre": DEMO["nombre"],
                 "calificacion": calificacion, "comentario": comentario})
         print(f"  creado: {producto['imagen']} {producto['nombre']} ({stock} en existencia)")

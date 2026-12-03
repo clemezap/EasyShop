@@ -7,13 +7,16 @@ from urllib.parse import quote
 
 import httpx
 
-from conexion import CATALOGO_URL, ORDENES_URL
+from conexion import CATALOGO_URL, ORDENES_URL, TOKEN_SERVICIOS
 from errores import (
     CredencialesInvalidas, DatosInvalidos, ServicioNoDisponible, SinExistencias,
 )
 
 # Los tiempos límite evitan que el carrito se quede colgado esperando a otro servicio.
-http = httpx.Client(timeout=httpx.Timeout(5.0, connect=2.0))
+http = httpx.Client(
+    timeout=httpx.Timeout(5.0, connect=2.0),
+    headers={"X-Token-Servicio": TOKEN_SERVICIOS} if TOKEN_SERVICIOS else {},
+)
 
 
 def llamar(nombre, metodo, url, **opciones):

@@ -1,0 +1,59 @@
+# Servicio de catálogo (EC2 propia): API + MongoDB (productos y reseñas) + Redis (caché cache-aside).
+# Uso en la EC2:  cp .env_example .env  (llenar los valores)  y luego  docker compose up -d --build
+name: easyshop-catalogo
+
+services:
+  api:
+    build: .
+    ports:
+      - "8001:8001"            # único puerto público de esta EC2
+    environment:
+      MONGO_HOST: mongo
+      REDIS_HOST: redis
+      MONGO_USER: ${MONGO_USER:?Falta MONGO_USER en .env}
+      MONGO_PASSWORD: ${MONGO_PASSWORD:?Falta MONGO_PASSWORD en .env}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Falta REDIS_PASSWORD en .env}
+      TOKEN_SERVICIOS: ${TOKEN_SERVICIOS:?Falta TOKEN_SERVICIOS en .env}
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_started   # sin Redis el catálogo funciona igual (sin caché)
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7
+    command: ["--wiredTigerCacheSizeGB", "0.25"]   # la EC2 más pequeña tiene 1 GB de RAM
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    volumes:
+      - mongo_data:/data/db
+    ports:
+      - "127.0.0.1:27017:27017"   # solo dentro de la EC2 (administración por túnel SSH)
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    # Es solo caché: sin persistencia y con límite de memoria (descarta lo menos usado).
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--save", "",
+              "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  mongo_data:

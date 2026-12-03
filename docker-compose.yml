@@ -1,3 +1,5 @@
+# Las tres bases en UNA sola máquina, solo para desarrollo.
+# En AWS cada servicio tiene su propio docker-compose.yml en servicios/<servicio>/.
 services:
   mongo:
     image: mongo:7

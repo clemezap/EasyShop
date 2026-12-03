@@ -1,38 +1,43 @@
-"""Panel de estado de los tres servicios: http://127.0.0.1:8000"""
-import ast
-import subprocess
-import sys
-from concurrent.futures import ThreadPoolExecutor
+"""Panel de estado de los tres servicios: http://127.0.0.1:8000
+
+Consulta el /health de cada servicio por HTTP (cada uno corre en su EC2).
+Las direcciones salen de CATALOGO_URL, CARRITO_URL y ORDENES_URL del .env de la raíz.
+"""
+import asyncio
+import os
 from pathlib import Path
 
+import httpx
 import uvicorn
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-RAIZ = Path(__file__).resolve().parents[1]
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+
 WEB = Path(__file__).parent / "web"
-SERVICIOS = ["catalogo", "carrito", "ordenes"]
+SERVICIOS = {
+    "catalogo": os.getenv("CATALOGO_URL", "http://127.0.0.1:8001"),
+    "carrito": os.getenv("CARRITO_URL", "http://127.0.0.1:8002"),
+    "ordenes": os.getenv("ORDENES_URL", "http://127.0.0.1:8003"),
+}
 
 app = FastAPI(title="EasyShop - Infraestructura")
 
 
-def verificar(servicio):
-    """Ejecuta salud.py del servicio y devuelve su resultado."""
+async def verificar(cliente, servicio, url):
     try:
-        proceso = subprocess.run(
-            [sys.executable, RAIZ / "servicios" / servicio / "salud.py"],
-            capture_output=True, text=True, timeout=20,
-        )
-        return ast.literal_eval(proceso.stdout.strip().splitlines()[-1])
-    except (subprocess.TimeoutExpired, IndexError, ValueError, SyntaxError):
+        respuesta = await cliente.get(f"{url.rstrip('/')}/health")
+        return respuesta.json()
+    except (httpx.HTTPError, ValueError):
         return {"servicio": servicio, "estado": "no disponible"}
 
 
 @app.get("/estado")
-def estado():
-    with ThreadPoolExecutor() as hilos:
-        return list(hilos.map(verificar, SERVICIOS))
+async def estado():
+    async with httpx.AsyncClient(timeout=httpx.Timeout(8.0, connect=3.0)) as cliente:
+        return await asyncio.gather(*(verificar(cliente, s, u) for s, u in SERVICIOS.items()))
 
 
 @app.get("/", include_in_schema=False)

@@ -27,3 +27,7 @@ class SinExistencias(Exception):
 
 class ServicioNoDisponible(Exception):
     pass
+
+
+class AccesoDenegado(Exception):
+    pass
