@@ -287,14 +287,6 @@ function enlaceFiltros(filtros) {
 }
 
 function panelFiltros(f) {
-  const rango = el("form", { class: "rango-precio" },
-    el("input", { name: "min", type: "number", min: 0, step: "any", placeholder: "Mín", value: f.min, "aria-label": "Precio mínimo" }),
-    el("input", { name: "max", type: "number", min: 0, step: "any", placeholder: "Máx", value: f.max, "aria-label": "Precio máximo" }),
-    el("button", { class: "boton" }, "Ir"));
-  rango.addEventListener("submit", (e) => {
-    e.preventDefault();
-    ir(enlaceFiltros({ ...f, min: rango.elements.min.value, max: rango.elements.max.value }));
-  });
   const hayFiltros = f.categoria || f.min || f.max;
   return el("aside", { class: "filtros", "aria-label": "Filtros" },
     el("section", {},
@@ -308,8 +300,7 @@ function panelFiltros(f) {
       el("h3", {}, "Precio"),
       el("ul", {}, ...RANGOS.map(([min, max, texto]) => el("li", {}, el("a", {
         href: enlaceFiltros({ ...f, min, max }), class: f.min === min && f.max === max ? "activo" : null,
-      }, texto)))),
-      rango),
+      }, texto))))),
     hayFiltros ? el("a", { href: "#/" }, "‹ Borrar filtros") : null);
 }
 
