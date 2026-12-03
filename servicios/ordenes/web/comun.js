@@ -33,7 +33,8 @@ async function api(metodo, ruta, cuerpo, mensaje = "Listo") {
   try {
     respuesta = await fetch(ruta, {
       method: metodo,
-      headers: cuerpo ? { "Content-Type": "application/json" } : {},
+      // globalThis.encabezados permite que un módulo agregue, por ejemplo, el token de sesión.
+      headers: { ...(cuerpo ? { "Content-Type": "application/json" } : {}), ...globalThis.encabezados },
       body: cuerpo ? JSON.stringify(cuerpo) : undefined,
     });
   } catch {

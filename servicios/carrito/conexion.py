@@ -28,3 +28,7 @@ redis = Redis(
     socket_timeout=2,
     retry=Retry(NoBackoff(), 1, supported_errors=(RedisConnectionError,)),
 )
+
+# Direcciones de los otros servicios: el carrito se comunica con ellos por su API.
+CATALOGO_URL = os.getenv("CATALOGO_URL", "http://127.0.0.1:8001").rstrip("/")
+ORDENES_URL = os.getenv("ORDENES_URL", "http://127.0.0.1:8003").rstrip("/")

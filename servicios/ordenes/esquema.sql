@@ -28,3 +28,12 @@ CREATE TABLE IF NOT EXISTS orden_detalle (
 );
 
 CREATE INDEX IF NOT EXISTS idx_ordenes_cliente ON ordenes(cliente_id);
+
+-- Integración (entrega final)
+-- Contraseña de la cuenta del cliente (hash PBKDF2, nunca el texto).
+ALTER TABLE clientes ADD COLUMN IF NOT EXISTS password_hash VARCHAR(200);
+-- Nombre del producto al momento de la compra, igual que precio_unitario:
+-- el historial no cambia si después se edita o elimina el producto del catálogo.
+ALTER TABLE orden_detalle ADD COLUMN IF NOT EXISTS nombre VARCHAR(200);
+-- PostgreSQL no indexa las llaves foráneas; el historial une por orden_id.
+CREATE INDEX IF NOT EXISTS idx_detalle_orden ON orden_detalle(orden_id);

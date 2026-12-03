@@ -27,6 +27,7 @@ Entero = Annotated[int, Field(ge=-(2**31), le=2**31 - 1)]  # int de 32 bits de M
 async def al_iniciar(_):
     try:
         esquema.preparar()
+        resenas.sincronizar_resumenes()
     except ServicioNoDisponible as e:
         logging.warning("No se preparó el esquema: %s. Reinicia el servicio.", e)
     yield
@@ -61,6 +62,11 @@ def health():
 
 
 # --- Productos ---
+
+@app.get("/categorias")
+def listar_categorias():
+    return [{"id": clave, "nombre": nombre} for clave, nombre in esquema.CATEGORIAS.items()]
+
 
 def medir(funcion, *args):
     """Ejecuta la consulta y agrega el origen y los milisegundos que tardó."""
@@ -103,6 +109,7 @@ def eliminar_producto(producto_id: str):
 
 class Resena(BaseModel):
     cliente_id: Entero
+    cliente_nombre: str = Field(default="", max_length=100)
     calificacion: Entero
     comentario: str = ""
 
@@ -114,7 +121,8 @@ def listar_resenas(producto_id: str):
 
 @app.post("/productos/{producto_id}/resenas", status_code=201)
 def registrar_resena(producto_id: str, r: Resena):
-    return {"id": resenas.registrar(producto_id, r.cliente_id, r.calificacion, r.comentario)}
+    return {"id": resenas.registrar(
+        producto_id, r.cliente_id, r.calificacion, r.comentario, r.cliente_nombre)}
 
 
 # --- Interfaz ---

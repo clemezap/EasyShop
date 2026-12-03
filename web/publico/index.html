@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EasyShop</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛍️</text></svg>">
+  <link rel="stylesheet" href="tienda.css">
+</head>
+<body>
+<header class="cabecera">
+  <div class="barra">
+    <a class="logo" href="#/" aria-label="EasyShop, inicio">easy<span>shop</span><small>.mx</small></a>
+    <div class="barra-espacio"></div>
+    <div class="cuenta" id="cuenta"></div>
+    <a class="carrito-enlace" href="#/carrito" aria-label="Carrito">
+      <span class="carrito-icono">
+        <svg viewBox="0 0 40 32" width="40" height="32" aria-hidden="true">
+          <path d="M2 4h6l5 18h19l4-13H11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="15" cy="27" r="2.6" fill="currentColor"/><circle cx="29" cy="27" r="2.6" fill="currentColor"/>
+        </svg>
+        <span id="contador" class="contador">0</span>
+      </span>
+      <strong>Carrito</strong>
+    </a>
+  </div>
+  <nav class="departamentos" id="departamentos" aria-label="Departamentos"></nav>
+</header>
+
+<div id="aviso" class="aviso-global" role="alert" hidden></div>
+<main id="pagina" class="pagina"></main>
+<div id="notificacion" class="notificacion" role="status" hidden></div>
+
+<footer class="pie">
+  <button type="button" class="pie-subir" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">Inicio de página</button>
+  <div class="pie-fondo">
+    <span class="logo logo-pie">easy<span>shop</span><small>.mx</small></span>
+    <p>Proyecto final de Bases de Datos · Catálogo en MongoDB, carrito y sesiones en Redis, órdenes en PostgreSQL.</p>
+    <a href="admin/">Administración de la tienda</a>
+  </div>
+</footer>
+
+<script src="comun.js"></script>
+<script src="tienda.js"></script>
+</body>
+</html>

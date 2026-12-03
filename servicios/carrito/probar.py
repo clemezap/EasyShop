@@ -34,8 +34,8 @@ def main():
     print("--- Estado del servicio ---")
     estado = salud.estado()
     print(estado)
-    revisar("Redis responde", estado["estado"] == "ok")
-    if estado["estado"] != "ok":
+    revisar("Redis responde", estado["redis"])
+    if not estado["redis"]:
         return
 
     token = None

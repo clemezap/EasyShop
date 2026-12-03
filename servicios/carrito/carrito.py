@@ -59,3 +59,12 @@ def tiempo_restante(cliente_id):
 def vaciar(cliente_id):
     with errores_redis():
         redis.delete(clave(cliente_id))
+
+
+def quitar_comprados(cliente_id, producto_ids):
+    """Quita del carrito lo que se acaba de comprar (Redis borra el Hash si queda vacío).
+
+    Si mientras se confirmaba la compra se agregó otro producto, ese se conserva.
+    """
+    with errores_redis():
+        redis.hdel(clave(cliente_id), *producto_ids)

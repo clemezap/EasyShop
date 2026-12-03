@@ -2,7 +2,13 @@
 from conexion import db
 from errores import errores_mongo
 
-CATEGORIAS = ["electrodomesticos", "ropa", "electronica", "hogar"]
+# Clave guardada en MongoDB -> nombre que se muestra en la tienda
+CATEGORIAS = {
+    "electrodomesticos": "Electrodomésticos",
+    "ropa": "Ropa",
+    "electronica": "Electrónica",
+    "hogar": "Hogar",
+}
 
 ESQUEMAS = {
     "productos": {
@@ -10,11 +16,23 @@ ESQUEMAS = {
         "required": ["nombre", "categoria", "precio", "atributos"],
         "properties": {
             "nombre": {"bsonType": "string", "minLength": 1},
-            "categoria": {"enum": CATEGORIAS},
+            "categoria": {"enum": list(CATEGORIAS)},
             "precio": {"bsonType": ["double", "int", "decimal"], "minimum": 0},
             "descripcion": {"bsonType": "string"},
+            # Un emoji que hace de imagen del producto (no se guardan archivos).
+            "imagen": {"bsonType": "string", "maxLength": 16},
             "atributos": {"bsonType": "object"},
             "creado_en": {"bsonType": "date"},
+            # Resumen de las reseñas embebido en el producto (patrón de valor calculado):
+            # el listado muestra las estrellas sin consultar la colección resenas.
+            "resumen_resenas": {
+                "bsonType": "object",
+                "required": ["cantidad", "suma"],
+                "properties": {
+                    "cantidad": {"bsonType": "int", "minimum": 0},
+                    "suma": {"bsonType": "int", "minimum": 0},
+                },
+            },
         },
     },
     "resenas": {
@@ -23,6 +41,8 @@ ESQUEMAS = {
         "properties": {
             "producto_id": {"bsonType": "objectId"},
             "cliente_id": {"bsonType": "int"},
+            # Nombre del cliente al escribir la reseña, para no consultar al servicio de órdenes.
+            "cliente_nombre": {"bsonType": "string", "maxLength": 100},
             "calificacion": {"bsonType": "int", "minimum": 1, "maximum": 5},
             "comentario": {"bsonType": "string", "maxLength": 500},
             "fecha": {"bsonType": "date"},

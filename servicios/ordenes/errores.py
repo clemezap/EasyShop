@@ -9,6 +9,14 @@ class ClienteNoEncontrado(Exception):
     pass
 
 
+class CorreoRegistrado(Exception):
+    pass
+
+
+class CredencialesInvalidas(Exception):
+    pass
+
+
 class ProductoNoEncontrado(Exception):
     pass
 

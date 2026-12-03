@@ -21,3 +21,16 @@ def consultar(producto_id):
     if fila is None:
         raise ProductoNoEncontrado(f"{producto_id} no está en el inventario")
     return fila["stock"]
+
+
+def listar(ids=None):
+    """Existencias como {producto_id: stock}; solo de los ids pedidos si se indican."""
+    with transaccion() as con:
+        if ids is None:
+            filas = con.execute("SELECT producto_id, stock FROM inventario").fetchall()
+        else:
+            filas = con.execute(
+                "SELECT producto_id, stock FROM inventario WHERE producto_id = ANY(%s)",
+                (list(ids),),
+            ).fetchall()
+    return {f["producto_id"]: f["stock"] for f in filas}

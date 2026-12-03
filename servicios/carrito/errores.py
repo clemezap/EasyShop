@@ -8,11 +8,27 @@ class DatosInvalidos(Exception):
     pass
 
 
-class ProductoNoEstaEnCarrito(Exception):
+class CredencialesInvalidas(Exception):
     pass
 
 
 class SesionNoValida(Exception):
+    pass
+
+
+class ProductoNoEncontrado(Exception):
+    pass
+
+
+class ProductoNoEstaEnCarrito(Exception):
+    pass
+
+
+class SinExistencias(Exception):
+    pass
+
+
+class CompraEnProceso(Exception):
     pass
 
 

@@ -8,7 +8,7 @@ import cache
 from conexion import db
 from errores import DatosInvalidos, ProductoNoEncontrado, errores_mongo
 
-CAMPOS = {"nombre", "categoria", "precio", "descripcion", "atributos"}
+CAMPOS = {"nombre", "categoria", "precio", "descripcion", "imagen", "atributos"}
 
 
 def convertir_id(producto_id):
@@ -29,6 +29,12 @@ def a_dict(producto):
     producto["id"] = str(producto.pop("_id"))
     if "creado_en" in producto:
         producto["creado_en"] = producto["creado_en"].isoformat()
+    resumen = producto.pop("resumen_resenas", None) or {"cantidad": 0, "suma": 0}
+    cantidad = resumen["cantidad"]
+    producto["calificacion"] = {
+        "cantidad": cantidad,
+        "promedio": round(resumen["suma"] / cantidad, 1) if cantidad else None,
+    }
     return producto
 
 
@@ -69,7 +75,11 @@ def obtener(producto_id):
 
 def crear(datos):
     validar_campos(datos)
-    documento = {**datos, "creado_en": datetime.now(timezone.utc)}
+    documento = {
+        **datos,
+        "creado_en": datetime.now(timezone.utc),
+        "resumen_resenas": {"cantidad": 0, "suma": 0},
+    }
     with errores_mongo():
         _id = db.productos.insert_one(documento).inserted_id
     cache.invalidar(_id)

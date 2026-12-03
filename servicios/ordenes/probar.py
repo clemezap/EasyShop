@@ -8,7 +8,10 @@ import conexion
 import inventario
 import ordenes
 import salud
-from errores import ClienteNoEncontrado, DatosInvalidos, ServicioNoDisponible, SinExistencias
+from errores import (
+    ClienteNoEncontrado, CorreoRegistrado, CredencialesInvalidas, DatosInvalidos,
+    ServicioNoDisponible, SinExistencias,
+)
 
 # Productos de prueba con un id único para no tocar datos reales
 REFRI = f"prueba-a-{uuid.uuid4().hex[:8]}"
@@ -62,10 +65,16 @@ def main():
     try:
         print("\n--- Cliente e inventario ---")
         email = f"prueba-{uuid.uuid4().hex[:8]}@easyshop.test"
-        cliente = clientes.registrar("Cliente de prueba", email)
+        cliente = clientes.registrar("Cliente de prueba", email, "secreta123")
         revisar("Registrar un cliente", clientes.obtener(cliente)["email"] == email)
+        revisar("No se devuelve el hash de la contraseña",
+                "password_hash" not in clientes.obtener(cliente))
         revisar("Se rechaza un email repetido",
-                lanza(DatosInvalidos, clientes.registrar, "Otro", email))
+                lanza(CorreoRegistrado, clientes.registrar, "Otro", email))
+        revisar("Iniciar sesión con la contraseña correcta",
+                clientes.autenticar(email, "secreta123")["id"] == cliente)
+        revisar("Se rechaza una contraseña incorrecta",
+                lanza(CredencialesInvalidas, clientes.autenticar, email, "otra"))
         inventario.establecer(REFRI, 1)
         inventario.establecer(CAMISA, 10)
         revisar("Registrar existencias",
